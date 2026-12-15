@@ -118,11 +118,20 @@
 				</div>
 				<p class="when">Jun 2023 – Sep 2023</p>
 			</header>
-			<ul class="bullets">
-				<li>Brought up pre-production evaluation boards for three industrial Ethernet switch chips.</li>
-				<li>Wrote test software in C/C++ and Python to verify SPI, Dual SPI, Quad SPI and Ethernet interfaces.</li>
-				<li>Built an automated Jenkins CI/CD pipeline in Groovy for nightly builds, testing and validation. Recognized in the 2023 Intern Yearbook.</li>
-			</ul>
+			<p class="job-intro">I joined ADI's Industrial Ethernet group, which writes the firmware and the tests for its industrial Ethernet switch chips.</p>
+			<div class="work-grid work-grid-2">
+				<section class="work">
+					<p class="work-kicker">Main project</p>
+					<h4>Nightly test automation</h4>
+					<p>I built a Jenkins pipeline in Groovy that builds the firmware and runs the hardware test suite every night. I tagged the existing pytest suite with markers so tests could be grouped and run in parallel, restructured how the Jenkins controller talks to the test nodes, and fixed hardware stability problems along the way, including pin conflicts between devices that I solved by changing how the scripts drove them.</p>
+					<p class="work-result">Fewer manual runs and more reliable results. Recognized in the <strong>2023 Intern Yearbook</strong>.</p>
+				</section>
+				<section class="work">
+					<p class="work-kicker">Pre-production hardware</p>
+					<h4>Board bring-up and interface tests</h4>
+					<p>I brought up pre-production evaluation boards for three industrial Ethernet switch chips and wrote test software in C/C++ and Python for their host interfaces: Ethernet and single SPI, plus Dual and Quad SPI while those modes were still in development.</p>
+				</section>
+			</div>
 			<ul class="tags"><li>Board bring-up</li><li>Ethernet</li><li>Quad SPI</li><li>Python</li><li>Jenkins</li></ul>
 		</article>
 
@@ -134,10 +143,24 @@
 				</div>
 				<p class="when">Jun 2021 – Jun 2022</p>
 			</header>
-			<ul class="bullets">
-				<li>Developed FreeRTOS firmware in C/C++ for a pulse oximeter, a blood pressure monitor and a wireless water-level sensor.</li>
-				<li>Implemented peripheral drivers and SPI/UART communication on ESP32, STM32 and Microchip MCUs, and brought up custom PCBs.</li>
-			</ul>
+			<p class="job-intro">A small embedded and IoT company that builds microcontroller-based controllers for transformers, medical devices and water-level systems. I worked across prototyping, testing and live client projects.</p>
+			<div class="work-grid">
+				<section class="work">
+					<p class="work-kicker">Medical</p>
+					<h4>Pulse oximeter and blood pressure monitor</h4>
+					<p>FreeRTOS firmware in C/C++ for prototype biomedical devices, including a pulse oximeter I was handed as a kit of parts to develop into a working unit.</p>
+				</section>
+				<section class="work">
+					<p class="work-kicker">IoT</p>
+					<h4>Wireless water-level sensor</h4>
+					<p>I developed the prototype of a sensor that reports water level wirelessly, for the company's water-level controllers.</p>
+				</section>
+				<section class="work">
+					<p class="work-kicker">Hardware</p>
+					<h4>Drivers and board bring-up</h4>
+					<p>Peripheral drivers and SPI and UART communication on ESP32, STM32 and Microchip microcontrollers, and bring-up of the company's custom PCBs.</p>
+				</section>
+			</div>
 			<ul class="tags"><li>FreeRTOS</li><li>ESP32</li><li>STM32</li><li>UART</li><li>Custom PCBs</li></ul>
 		</article>
 	</section>
