@@ -52,7 +52,7 @@
 
 		<h2>The goal</h2>
 		<p>Build a small sensor network that organizes itself. Every node runs the same firmware and nobody is told who is in charge: the nodes have to agree among themselves which one has the brightest reading, let that node speak for the group, and keep agreeing as the light changes and nodes drop out.</p>
-		<p>It was an incremental assignment: each week added a new requirement, so the system grew one piece at a time on top of a working base. Both programs started from SwitchDoc Labs' open-source LightSwarm example, which used color sensors. We switched to LDRs and rebuilt the logging, display and reporting around them.</p>
+		<p>It was built up over a quarter, one weekly assignment at a time (see <a href="#week-by-week">how it grew</a> below). Both programs started from SwitchDoc Labs' open-source LightSwarm example, which used color sensors. We switched to LDRs and rebuilt the logging, display and reporting around them.</p>
 
 		<h2>How the swarm decides</h2>
 		<p>Each node reads its LDR, then broadcasts the reading to the whole Wi-Fi network over UDP. Every node keeps a table of up to six nodes, itself included, with the time each was last heard. A peer that has been silent for 30 seconds is marked as timed out and its reading is dropped.</p>
@@ -151,6 +151,17 @@
 			<img src="lightswarm/node-red.jpg" width="423" height="582" loading="lazy" alt="Two Node-RED charts: a line chart of the master's light reading over about 30 seconds, and a bar chart of the current reading from ESP1 to ESP6">
 			<figcaption>The same data as charts: the master's reading over time, and each node's latest reading.</figcaption>
 		</figure>
+
+		<h2 id="week-by-week">How it grew, week by week</h2>
+		<p>This was an incremental course project: each assignment added a requirement on top of the last working version. I built and submitted the first four on my own; the final version was a team of three.</p>
+		<ol>
+			<li><strong>One sensor, one board (early October).</strong> An ESP8266 reads a TCS34725 color sensor over I²C and shows the light level on LEDs: first a simple threshold, then a red/yellow/green indicator, then a blink rate driven by a rolling average.</li>
+			<li><strong>First conversation (mid-October).</strong> The first UDP link between the Pi and an ESP8266. A button on the Pi starts and stops the sensor; the ESP sends an averaged LDR reading every two seconds, and the Pi shows low, medium or high on LEDs. If nothing arrives for ten seconds, a white LED blinks to flag the lost link.</li>
+			<li><strong>The swarm (early November).</strong> Several ESP8266 nodes on the network elect a master, and the Pi shows which node is master, and how bright it is, on an RGB LED. The button resets the whole swarm.</li>
+			<li><strong>Logging and live graphs (mid-November).</strong> The Pi logs everything the master sends and draws two live charts with matplotlib: a 30-second trace of the master's reading whose color changes with the master, and a bar chart of how long each node has been master. Each button press closes the log and starts a new one.</li>
+			<li><strong>The final build (end of November).</strong> Six nodes, the LED matrix display, the master-time summary in the log, and live charts in Node-RED published to IBM Cloud: the system described on this page.</li>
+		</ol>
+		<p>Alongside the build, one week's exercise measured the Pi's data handling: on the swarm data, NumPy arrays were about ten times faster than Python lists for the same memory.</p>
 
 		<h2>What I'd fix in the code today</h2>
 		<p>Reading this code again as a firmware engineer, a few things stand out:</p>
