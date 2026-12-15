@@ -101,6 +101,7 @@ h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; margin-bottom: 
 }
 h3 { font-size: 20px; }
 .org { color: var(--muted); margin: 4px 0 0; }
+.promo { font: 13px/1.4 var(--mono); color: var(--muted); margin: 6px 0 0; }
 .when { font: 14px/1.4 var(--mono); color: var(--muted); margin: 0; white-space: nowrap; }
 
 /* Experience */
