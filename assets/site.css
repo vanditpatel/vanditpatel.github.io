@@ -119,6 +119,10 @@ h3 { font-size: 20px; }
 .work p { font-size: 15px; color: var(--muted); margin: 0 0 12px; }
 .work .work-result { margin: auto 0 0; padding-top: 12px; border-top: 1px solid var(--line); color: var(--ink); }
 .work-result strong { color: var(--accent); }
+.work-grid-2 { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
+.work-now { border-color: var(--accent); }
+.work-now .tags { margin-top: auto; }
+.work-sub { font: 600 13px/1.4 var(--mono); color: var(--muted); margin: 0 0 12px; }
 
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
 .tags li { font: 13px/1 var(--mono); background: var(--accent-soft); color: var(--accent); padding: 6px 9px; border-radius: 6px; }
@@ -168,7 +172,7 @@ h3 { font-size: 20px; }
 @media (max-width: 860px) {
 	.stats { grid-template-columns: repeat(2, 1fr); }
 	.project-grid, .skills { grid-template-columns: 1fr 1fr; }
-	.work-grid { grid-template-columns: 1fr; }
+	.work-grid, .work-grid-2 { grid-template-columns: 1fr; }
 	.project-featured { grid-template-columns: 1fr; gap: 0; }
 	.project-media { grid-template-rows: none; grid-template-columns: 1fr 1fr; }
 	.project-body { padding: 22px; }

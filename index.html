@@ -77,8 +77,23 @@
 				</div>
 				<p class="when">Feb 2024 – Present</p>
 			</header>
-			<p class="job-intro">I write firmware on Applied Medical's surgical robotics team. The code and product internals are proprietary, so instead of links, here is what I've built and what it changed.</p>
-			<div class="work-grid">
+			<p class="job-intro">I write firmware on Applied Medical's surgical robotics team. The code and product internals are proprietary, so instead of links, here is what I work on and what it changed.</p>
+			<p class="work-sub">Now, for our surgical robotics projects:</p>
+			<div class="work-grid work-grid-2">
+				<section class="work work-now">
+					<p class="work-kicker">Board support</p>
+					<h4>BSPs for two in-house boards</h4>
+					<p>I write the board support packages and launcher applications for two in-house boards, each built around an STM32 with an FPGA alongside it: the layer that brings each board up and drives its interfaces, so the application firmware above it can rely on them. That includes C/C++ peripheral drivers and math routines optimized for the chips' hardware accelerators.</p>
+					<ul class="tags"><li>QSPI</li><li>SPI</li><li>I²C</li><li>USB</li><li>UART</li><li>EtherCAT</li><li>Ethernet</li></ul>
+				</section>
+				<section class="work work-now">
+					<p class="work-kicker">Leading</p>
+					<h4>EtherCAT and Ethernet bring-up</h4>
+					<p>I'm leading the proof of concept for the boards' combined Ethernet and EtherCAT interface, taking it from development kits to our custom hardware.</p>
+				</section>
+			</div>
+			<p class="work-sub">Work on the Voyant electrosurgical generator:</p>
+			<div class="work-grid work-grid-2">
 				<section class="work">
 					<p class="work-kicker">In production</p>
 					<h4>Field firmware updates</h4>
@@ -91,13 +106,8 @@
 					<p>FreeRTOS firmware for the generator, including its LCD touchscreen interface. I localized the interface into 23 languages, refactored the GUI codebase and cut the firmware's memory footprint.</p>
 					<p class="work-result"><strong>23</strong> languages, <strong>50 KB</strong> of memory freed.</p>
 				</section>
-				<section class="work">
-					<p class="work-kicker">Leading now</p>
-					<h4>EtherCAT board bring-up</h4>
-					<p>I'm leading the proof of concept for a new board that combines Ethernet and EtherCAT, from development kits to custom hardware. Alongside it, I write C/C++ board support packages and SPI and I²C drivers for STM32, and optimize math routines for hardware accelerators.</p>
-				</section>
 			</div>
-			<ul class="tags"><li>C / C++</li><li>FreeRTOS</li><li>Bootloader</li><li>USB</li><li>STM32</li><li>EtherCAT</li><li>Medical SDLC</li></ul>
+			<ul class="tags"><li>C / C++</li><li>STM32</li><li>FPGA</li><li>BSP</li><li>FreeRTOS</li><li>Bootloader</li><li>USB</li><li>EtherCAT</li><li>Medical SDLC</li></ul>
 		</article>
 
 		<article class="job">
