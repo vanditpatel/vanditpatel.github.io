@@ -149,6 +149,7 @@
 		<p>The end of the track is detected the same way: when the total count of lit pixels across the top-down view passes a threshold, the Pi sends the U-turn command.</p>
 
 		<h2>Seeing signs and obstacles</h2>
+		<p>At our mid-project review the plan was YOLO. We switched to Haar cascades because the Pi's processing power was limited: for our three specific targets, cascades ran faster on its CPU and were more accurate.</p>
 		<p>For stop signs, traffic lights and obstacles, we trained our own Haar cascade classifiers with OpenCV, each from a set of positive images of the target and negative background images without it:</p>
 		<div class="table-wrap">
 		<table class="nums">
