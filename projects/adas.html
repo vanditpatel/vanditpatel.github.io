@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Adaptive Driving Assistance System · Vandit Patel</title>
+	<meta name="description" content="Case study: a small self-driving car where a Raspberry Pi finds the lane and spots signs and obstacles, and an Arduino turns its decisions into motor commands.">
+	<meta property="og:title" content="Adaptive Driving Assistance System · Vandit Patel">
+	<meta property="og:description" content="Lane keeping, stop-sign braking and obstacle avoidance on a Raspberry Pi and an Arduino, plus what I'd fix in the code today.">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://vanditpatel.github.io/projects/adas.html">
+	<meta property="og:image" content="https://vanditpatel.github.io/projects/adas/lane-view.jpg">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f5c55'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EVP%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+	<nav class="wrap topbar-inner" aria-label="Main">
+		<a class="brand" href="../index.html">Vandit Patel</a>
+		<ul class="nav">
+			<li><a href="../index.html#experience">Experience</a></li>
+			<li><a href="../index.html#projects">Projects</a></li>
+			<li><a class="nav-cta" href="../assets/Vandit_Patel_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+		</ul>
+	</nav>
+</header>
+
+<main id="main" class="case">
+
+	<header class="wrap case-head">
+		<a class="back" href="../index.html#projects">← All projects</a>
+		<p class="eyebrow">Case study · B.Tech final-year project · Jan – Apr 2022</p>
+		<h1>Adaptive Driving Assistance System</h1>
+		<p class="lede">A small self-driving car on a parts budget of about ₹9,000. A Raspberry Pi finds the lane and spots stop signs, traffic lights and obstacles; an Arduino turns its decisions into motor commands.</p>
+
+		<dl class="case-facts">
+			<div><dt>Team</dt><dd>Three students: Aakash Patwa, Kritarth Chauhan and me. Guided by Prof. Miloni Ganatra, Indus University.</dd></div>
+			<div><dt>My role</dt><dd>Team lead. I wrote the Raspberry Pi and Arduino code, assembled the hardware and trained the detection models.</dd></div>
+			<div><dt>Stack</dt><dd>Raspberry Pi 4B, Pi Camera, Arduino Uno, L298N motor driver, C++, OpenCV, wiringPi</dd></div>
+		</dl>
+	</header>
+
+	<figure class="wrap case-hero">
+		<img src="adas/lane-view.jpg" width="1216" height="383" alt="Two camera views side by side: the road ahead with a red trapezoid marking the region of interest and the text Result = -47 (Move Left), and the same region warped into a top-down view">
+		<figcaption>What the Pi sees. Left: the camera frame, with the patch of road it analyzes outlined in red. Right: that patch warped to a top-down view. "Result = −47" is the lane offset, so the car steers left.</figcaption>
+	</figure>
+
+	<article class="wrap prose">
+
+		<h2>The goal</h2>
+		<p>Driver-assistance features like lane keeping and automatic braking usually depend on expensive sensors and automotive-grade computers. We wanted to show the same behaviors on a hobby-scale budget: a car that stays in its lane, stops for stop signs and traffic lights, steers around obstacles, and switches its own headlights and turn indicators, with every decision made on board.</p>
+		<p>The whole bill of materials was a Raspberry Pi 4B, a Pi Camera, an Arduino Uno, an L298N dual H-bridge, a car chassis with DC geared motors, and a power bank.</p>
+
+		<h2>Two processors, one job each</h2>
+		<p>The Raspberry Pi runs all the vision. It decides what the car should do and sends that decision to the Arduino as a 4-bit number on four GPIO wires. The Arduino reads those wires, drives the motors through the L298N with PWM, and also handles the headlights and turn indicators.</p>
+		<p>Splitting it this way kept motor control simple and responsive on the Arduino while the Pi spent its time on image processing.</p>
+
+		<figure class="diagram" role="img" aria-label="Block diagram: the Pi Camera feeds the Raspberry Pi, which runs lane finding and three detectors and sends a 4-bit command over GPIO to the Arduino Uno. The Arduino drives the L298N motor driver and DC motors, and reads an LDR to control the headlights and turn indicators.">
+			<div class="diagram-scroll">
+			<svg viewBox="0 0 900 290" xmlns="http://www.w3.org/2000/svg">
+				<defs>
+					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+						<path d="M0 0 10 5 0 10z" class="d-head"/>
+					</marker>
+				</defs>
+
+				<rect x="20" y="60" width="130" height="58" rx="10" class="d-node"/>
+				<text x="85" y="85" class="d-name" text-anchor="middle">Pi Camera</text>
+				<text x="85" y="105" class="d-sub" text-anchor="middle">400 × 240 frames</text>
+
+				<path d="M150 89 H198" class="d-line" marker-end="url(#arr)"/>
+
+				<rect x="200" y="30" width="220" height="118" rx="10" class="d-node d-key"/>
+				<text x="310" y="56" class="d-name" text-anchor="middle">Raspberry Pi 4B</text>
+				<text x="310" y="80" class="d-sub" text-anchor="middle">lane finder (OpenCV)</text>
+				<text x="310" y="100" class="d-sub" text-anchor="middle">stop sign · traffic light · obstacle</text>
+				<text x="310" y="120" class="d-sub" text-anchor="middle">Haar cascades + distance estimate</text>
+
+				<path d="M420 89 H518" class="d-line" marker-end="url(#arr)"/>
+				<text x="469" y="79" class="d-label" text-anchor="middle">4-bit code</text>
+				<text x="469" y="108" class="d-label" text-anchor="middle">GPIO 21–24</text>
+
+				<rect x="520" y="60" width="150" height="58" rx="10" class="d-node d-key"/>
+				<text x="595" y="85" class="d-name" text-anchor="middle">Arduino Uno</text>
+				<text x="595" y="105" class="d-sub" text-anchor="middle">PWM motor control</text>
+
+				<path d="M670 89 H728" class="d-line" marker-end="url(#arr)"/>
+
+				<rect x="730" y="60" width="150" height="58" rx="10" class="d-node"/>
+				<text x="805" y="85" class="d-name" text-anchor="middle">L298N</text>
+				<text x="805" y="105" class="d-sub" text-anchor="middle">→ left / right motors</text>
+
+				<rect x="430" y="210" width="130" height="58" rx="10" class="d-node"/>
+				<text x="495" y="235" class="d-name" text-anchor="middle">LDR</text>
+				<text x="495" y="255" class="d-sub" text-anchor="middle">ambient light</text>
+				<path d="M560 239 H580 V120" class="d-line" marker-end="url(#arr)"/>
+
+				<rect x="640" y="210" width="240" height="58" rx="10" class="d-node"/>
+				<text x="760" y="235" class="d-name" text-anchor="middle">Lights</text>
+				<text x="760" y="255" class="d-sub" text-anchor="middle">headlights · turn indicators</text>
+				<path d="M610 120 V239 H638" class="d-line" marker-end="url(#arr)"/>
+			</svg>
+			</div>
+			<figcaption>How the parts connect. The Pi decides; the Arduino drives.</figcaption>
+		</figure>
+
+		<p>Four wires give sixteen possible commands. We used eleven:</p>
+		<div class="table-wrap">
+		<table>
+			<thead><tr><th>Code</th><th>Meaning</th><th>What the Arduino does</th></tr></thead>
+			<tbody>
+				<tr><td>0</td><td>In the lane</td><td>Both motors forward</td></tr>
+				<tr><td>1 – 3</td><td>Drifting left</td><td>Steer right, three strengths</td></tr>
+				<tr><td>4 – 6</td><td>Drifting right</td><td>Steer left, three strengths</td></tr>
+				<tr><td>7</td><td>End of lane</td><td>Scripted U-turn</td></tr>
+				<tr><td>8</td><td>Stop sign close</td><td>Stop for 4 s, then continue</td></tr>
+				<tr><td>9</td><td>Obstacle close</td><td>Scripted swerve around it</td></tr>
+				<tr><td>10</td><td>Traffic light close</td><td>Stop for 2 s</td></tr>
+			</tbody>
+		</table>
+		</div>
+
+		<h2>Finding the lane</h2>
+		<p>Every frame goes through the same pipeline on the Pi:</p>
+		<ol>
+			<li><strong>Warp to a top-down view.</strong> A trapezoid of road just ahead of the car is warped into a rectangle, so the lane lines come out roughly vertical and parallel instead of converging.</li>
+			<li><strong>Isolate the lines.</strong> Very bright pixels (the white tape) are combined with Canny edges, giving a mostly black image with the lane lines lit up.</li>
+			<li><strong>Find each line with a histogram.</strong> For every column, count the lit pixels in the bottom 100 rows. The tallest peak in the left 150 columns is the left line; the tallest in the right 150 is the right line.</li>
+			<li><strong>Measure the offset.</strong> The midpoint between the two lines minus the car's center column (188) is the <em>Result</em>. Zero means centered; the sign says which way to steer.</li>
+		</ol>
+		<p>The Result maps to one of seven steering levels. Steering is differential: the Arduino slows one side's motors with PWM while the other stays at duty 200 (out of 255).</p>
+		<div class="table-wrap">
+		<table>
+			<thead><tr><th>Offset</th><th>Command</th><th>Left PWM</th><th>Right PWM</th></tr></thead>
+			<tbody>
+				<tr><td>0</td><td>Forward</td><td>200</td><td>200</td></tr>
+				<tr><td>+1 to +9</td><td>Right 1</td><td>200</td><td>90</td></tr>
+				<tr><td>+10 to +19</td><td>Right 2</td><td>200</td><td>60</td></tr>
+				<tr><td>above +20</td><td>Right 3</td><td>200</td><td>30</td></tr>
+				<tr><td>−1 to −9</td><td>Left 1</td><td>60</td><td>200</td></tr>
+				<tr><td>−10 to −19</td><td>Left 2</td><td>10</td><td>200</td></tr>
+				<tr><td>below −20</td><td>Left 3</td><td>0</td><td>200</td></tr>
+			</tbody>
+		</table>
+		</div>
+		<p>The end of the track is detected the same way: when the total count of lit pixels across the top-down view passes a threshold, the Pi sends the U-turn command.</p>
+
+		<h2>Seeing signs and obstacles</h2>
+		<p>For stop signs, traffic lights and obstacles, we trained our own Haar cascade classifiers with OpenCV, each from a set of positive images of the target and negative background images without it:</p>
+		<div class="table-wrap">
+		<table class="nums">
+			<thead><tr><th>Detector</th><th>Positive images</th><th>Negative images</th><th>Stages</th><th>Window (px)</th></tr></thead>
+			<tbody>
+				<tr><td>Stop sign</td><td>135</td><td>300</td><td>13</td><td>32 × 32</td></tr>
+				<tr><td>Traffic light</td><td>159</td><td>450</td><td>12</td><td>37 × 67</td></tr>
+				<tr><td>Obstacle</td><td>176</td><td>300</td><td>20</td><td>32 × 34</td></tr>
+			</tbody>
+		</table>
+		</div>
+		<p>Each detector searches only the part of the frame where its target can appear; stop signs and traffic lights, for example, are only looked for in the upper right. To decide when to react, we estimated distance from the width of the detection box, using a straight-line fit calibrated on the track. For the stop sign, <code>distance ≈ 102.6 − 1.07 × width</code> cm. The car reacts once a stop sign or obstacle is 5–20 cm away, or a traffic light is within 30 cm.</p>
+
+		<figure>
+			<img src="adas/detections.jpg" width="1212" height="450" loading="lazy" alt="Two detection windows from the Pi: a traffic light outlined in red with the label D = 37cm, and a toy car obstacle outlined with the label D = 10cm">
+			<figcaption>Traffic-light and obstacle detection running on the Pi. The traffic-light label actually prints the box width, not the distance; more on that below.</figcaption>
+		</figure>
+
+		<h2>Lights</h2>
+		<p>The headlights use a light-dependent resistor in a voltage divider with a 100 kΩ resistor, read by the Arduino's ADC. Below a reading of 700, it's dark, and the headlights turn on. The turn indicators light a row of LEDs in sequence, using a 555 timer clocking a 74164 shift register.</p>
+
+		<h2>Results</h2>
+		<p>The finished car drove our test track and demonstrated every feature: lane keeping, U-turns at the end of the lane, stopping for stop signs and traffic lights, swerving around obstacles, and automatic headlights and indicators. Our report put its overall accuracy on the track at 70–75%.</p>
+
+		<h2>What I'd fix in the code today</h2>
+		<p>Reading this code again years later, as someone who now writes firmware for medical devices, a few things stand out:</p>
+		<ul>
+			<li><strong>The 4-bit bus has no handshake.</strong> The Pi sets four pins one at a time, and the Arduino reads them one at a time whenever it likes. If it reads in the middle of a change, it can see a command nobody sent; a change from 3 to 4, for example, can briefly read as 7, which is a U-turn. A strobe line, or UART with a checksum, would fix that.</li>
+			<li><strong>The maneuvers are open-loop.</strong> The U-turn and the swerve are fixed sequences of motor timings and <code>delay()</code> calls. With no wheel encoders, the same script turns differently as the battery drains, and the Arduino ignores the Pi completely while it runs.</li>
+			<li><strong>The detectors reload from disk every frame.</strong> All three cascade files are loaded inside the per-frame loop. Loading them once at startup would free up frame rate on the Pi.</li>
+			<li><strong>Two small bugs.</strong> The traffic-light overlay prints the box width instead of the computed distance (the decision itself uses the right value). And an offset of exactly +20 or −20 matches none of the steering branches, so the car keeps its previous command.</li>
+		</ul>
+		<p>None of these stopped the demo, but each is the kind of thing that turns into an intermittent field failure in a real product.</p>
+
+		<ul class="project-links case-links">
+			<li><a href="https://github.com/vanditpatel/Adaptive-Driving-Assistance-System" target="_blank" rel="noopener">Code</a></li>
+			<li><a href="https://drive.google.com/drive/folders/1udvIVFgNJfg6hEnwKaOLhemE7n-i__eK?usp=sharing" target="_blank" rel="noopener">Videos</a></li>
+			<li><a href="https://drive.google.com/file/d/1JrpmNW5uYojv07ouwWDw5LuA449rMz6m/view?usp=sharing" target="_blank" rel="noopener">Full report</a></li>
+		</ul>
+	</article>
+
+	<nav class="wrap case-next">
+		<a href="uav-swarm.html">Next: Autonomous UAV Swarm →</a>
+	</nav>
+</main>
+
+<footer class="wrap footer">
+	<p>© 2026 Vandit Patel</p>
+</footer>
+
+</body>
+</html>
