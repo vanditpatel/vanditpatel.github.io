@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>IoT Water Quality Monitor · Vandit Patel</title>
+	<meta name="description" content="Case study: a grant-funded, waterproof sensor node that measures pH, dissolved solids and turbidity in a water supply line, built up to the point the project was cancelled.">
+	<meta property="og:title" content="IoT Water Quality Monitor · Vandit Patel">
+	<meta property="og:description" content="A waterproof Arduino sensor node for monitoring water quality between the treatment plant and the tap, plus a sensor-conversion bug I'd catch today.">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://vanditpatel.github.io/projects/water-quality.html">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f5c55'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EVP%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+	<nav class="wrap topbar-inner" aria-label="Main">
+		<a class="brand" href="../index.html">Vandit Patel</a>
+		<ul class="nav">
+			<li><a href="../index.html#experience">Experience</a></li>
+			<li><a href="../index.html#projects">Projects</a></li>
+			<li><a class="nav-cta" href="../assets/Vandit_Patel_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+		</ul>
+	</nav>
+</header>
+
+<main id="main" class="case">
+
+	<header class="wrap case-head">
+		<a class="back" href="../index.html#projects">← All projects</a>
+		<p class="eyebrow">Case study · Indus University funded research · 2021</p>
+		<h1>IoT Water Quality Monitor</h1>
+		<p class="lede">A city checks its water at the treatment plant, then sends it through kilometers of pipe that nobody watches. We set out to put low-cost sensor nodes inside the network and their readings online, so a change between the plant and the tap would show up on a dashboard instead of waiting for the next manual sample. A proof of concept put readings on a ThingSpeak dashboard and sent alerts, and we built and waterproofed the first node, but the project was cancelled before the two were combined.</p>
+
+		<dl class="case-facts">
+			<div><dt>Team</dt><dd>Seven electronics and communication students, led by Vikas Singh and mentored by Dr. Anupam Kumar Singh and Dr. Vrushank Shah.</dd></div>
+			<div><dt>My role</dt><dd>I wrote all of the software and wired the hardware.</dd></div>
+			<div><dt>Stack</dt><dd>Arduino Uno, ESP8266 (NodeMCU), analog pH, TDS and turbidity sensors, 16 × 2 LCD, Arduino C++, ThingSpeak</dd></div>
+		</dl>
+	</header>
+
+	<article class="wrap prose">
+
+		<h2>The problem</h2>
+		<p>Our proposal started from how the city monitored water at the time. Its SCADA system was expensive, needed skilled operators and covered only the treatment plants and the distribution centers. Nothing checked the water on its way from a distribution center to the people using it, and offline checks meant that a drop in quality was found late, after someone had collected a sample and analyzed it by hand.</p>
+		<p>The plan was to put identical sensor nodes along the supply line: one at the distribution center, one at each branch point and one at a home. Each node uploads its readings to the cloud, where anyone responsible can see them on a dashboard and get an alert when a value goes out of range. Comparing neighboring nodes also narrows down where along the pipe the water changed.</p>
+
+		<h2>One node</h2>
+		<p>The prototype was a single node. An Arduino Uno reads the analog sensors, converts each voltage to a reading and shows the results on a 16 × 2 LCD for anyone standing at the pipe. To get the readings online, the Uno passes them over serial to an ESP8266, which connects to Wi-Fi and posts them to a ThingSpeak channel. That link worked in our proof of concept, including alerts when a reading went out of range.</p>
+
+		<figure class="diagram" role="img" aria-label="Diagram: pH, TDS and turbidity sensors feed analog voltages to an Arduino Uno, which shows readings on an LCD. Drawn dashed, the part that worked in the proof of concept but was not yet in the sealed node: the Uno sends readings over serial to an ESP8266, which posts them over Wi-Fi to ThingSpeak for a dashboard and out-of-range alerts.">
+			<div class="diagram-scroll">
+			<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+				<defs>
+					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+						<path d="M0 0 10 5 0 10z" class="d-head"/>
+					</marker>
+				</defs>
+
+				<rect x="20" y="40" width="150" height="56" rx="10" class="d-node"/>
+				<text x="95" y="64" class="d-name" text-anchor="middle">pH</text>
+				<text x="95" y="83" class="d-sub" text-anchor="middle">acidity</text>
+				<rect x="20" y="122" width="150" height="56" rx="10" class="d-node"/>
+				<text x="95" y="146" class="d-name" text-anchor="middle">TDS</text>
+				<text x="95" y="165" class="d-sub" text-anchor="middle">dissolved solids</text>
+				<rect x="20" y="204" width="150" height="56" rx="10" class="d-node"/>
+				<text x="95" y="228" class="d-name" text-anchor="middle">Turbidity</text>
+				<text x="95" y="247" class="d-sub" text-anchor="middle">cloudiness</text>
+
+				<path d="M170 68 C200 68 200 135 238 135" class="d-line" marker-end="url(#arr)"/>
+				<path d="M170 150 H238" class="d-line" marker-end="url(#arr)"/>
+				<path d="M170 232 C200 232 200 165 238 165" class="d-line" marker-end="url(#arr)"/>
+				<text x="212" y="60" class="d-label" text-anchor="middle">analog</text>
+
+				<rect x="240" y="100" width="170" height="100" rx="10" class="d-node d-key"/>
+				<text x="325" y="134" class="d-name" text-anchor="middle">Arduino Uno</text>
+				<text x="325" y="156" class="d-sub" text-anchor="middle">volts → readings</text>
+				<text x="325" y="176" class="d-sub" text-anchor="middle">averages samples</text>
+
+				<path d="M325 200 V230" class="d-line" marker-end="url(#arr)"/>
+				<rect x="255" y="232" width="140" height="44" rx="8" class="d-node"/>
+				<text x="325" y="259" class="d-sub" text-anchor="middle">16 × 2 LCD on site</text>
+
+				<path d="M410 150 H478" stroke-dasharray="5 4" class="d-line" marker-end="url(#arr)"/>
+				<text x="444" y="140" class="d-label" text-anchor="middle">serial</text>
+
+				<rect x="480" y="100" width="160" height="100" rx="10" stroke-dasharray="5 4" class="d-node"/>
+				<text x="560" y="134" class="d-name" text-anchor="middle">ESP8266</text>
+				<text x="560" y="156" class="d-sub" text-anchor="middle">NodeMCU</text>
+				<text x="560" y="176" class="d-sub" text-anchor="middle">Wi-Fi uplink</text>
+
+				<path d="M640 150 H708" stroke-dasharray="5 4" class="d-line" marker-end="url(#arr)"/>
+				<text x="674" y="140" class="d-label" text-anchor="middle">HTTP</text>
+
+				<rect x="710" y="40" width="170" height="220" rx="10" stroke-dasharray="5 4" class="d-node"/>
+				<text x="795" y="70" class="d-name" text-anchor="middle">ThingSpeak</text>
+				<text x="795" y="90" class="d-sub" text-anchor="middle">proof of concept</text>
+				<rect x="728" y="112" width="134" height="56" rx="8" stroke-dasharray="5 4" class="d-node"/>
+				<text x="795" y="136" class="d-sub" text-anchor="middle">live charts,</text>
+				<text x="795" y="153" class="d-sub" text-anchor="middle">phone or PC</text>
+				<rect x="728" y="184" width="134" height="56" rx="8" stroke-dasharray="5 4" class="d-node"/>
+				<text x="795" y="208" class="d-sub" text-anchor="middle">alert when out</text>
+				<text x="795" y="225" class="d-sub" text-anchor="middle">of range</text>
+			</svg>
+			</div>
+			<figcaption>The Uno does the measuring and the ESP8266 does the networking. The dashed parts worked in the proof of concept but had not been built into the sealed node when the project was cancelled.</figcaption>
+		</figure>
+
+		<p>The split suits the hardware. The Uno has six analog inputs at the 5 V the sensor boards were built for; the ESP8266 has Wi-Fi but a single analog pin, so it could not read three sensors on its own.</p>
+		<h2>Where it stopped</h2>
+		<p>We built the node in full: the sensors, the Uno and the LCD, wired and sealed so it could sit in contact with water, with the firmware reading and displaying all three parameters. Separately, a proof of concept had the ESP8266 posting readings to a live ThingSpeak dashboard and sending alerts when a value went out of range. The project was cancelled before that link went into the sealed node, so the final version displayed its readings on site only.</p>
+
+		<h2>From volts to readings</h2>
+		<p>None of these sensors reports a value directly; each puts out a voltage, and the firmware turns it into a number:</p>
+		<ul>
+			<li><strong>pH.</strong> The probe's voltage is sampled every 20 ms into a 40-sample buffer. Each reading averages the buffer after dropping the highest and lowest sample, which throws out single spikes, then scales the voltage by 3.5 to get pH.</li>
+			<li><strong>Dissolved solids (TDS).</strong> The voltage goes through the sensor maker's cubic curve, which gives parts per million.</li>
+			<li><strong>Turbidity.</strong> Cloudier water lets less light through to the sensor, so the voltage falls as turbidity rises.</li>
+		</ul>
+		<p>We also tested a flow sensor for a later version. It puts out a pulse train, so instead of an analog read it uses a hardware interrupt that counts pulses for one second and converts the count to liters per minute.</p>
+
+		<h2>What it would cost</h2>
+		<p>The proposal costed a full node that measures six parameters, then built the prototype around three of them. The university funded the project with a ₹1 lakh research grant.</p>
+		<div class="table-wrap">
+		<table class="nums">
+			<thead><tr><th>Item</th><th>Cost (₹)</th></tr></thead>
+			<tbody>
+				<tr><td>pH sensor</td><td>8,500</td></tr>
+				<tr><td>TDS sensor</td><td>3,000</td></tr>
+				<tr><td>Turbidity sensor</td><td>6,000</td></tr>
+				<tr><td>Dissolved oxygen sensor</td><td>12,800</td></tr>
+				<tr><td>Oxidation-reduction potential sensor</td><td>14,000</td></tr>
+				<tr><td>Electrical conductivity sensor</td><td>6,500</td></tr>
+				<tr><td>Arduino Mega, NodeMCU, Wi-Fi module, LCD</td><td>5,200</td></tr>
+				<tr><td>3D-printed enclosure</td><td>10,000</td></tr>
+				<tr><td>Wiring</td><td>5,000</td></tr>
+				<tr><td>Cloud subscription, per year</td><td>6,000</td></tr>
+				<tr><td><strong>Total</strong></td><td><strong>77,000</strong></td></tr>
+			</tbody>
+		</table>
+		</div>
+		<p>The three sensors we left out cost ₹33,300, nearly twice the ₹17,500 for the three we used. Dissolved oxygen and oxidation-reduction potential matter for drinking water, but the first node measured only pH, TDS and turbidity.</p>
+
+		<h2>What I'd fix in the code today</h2>
+		<p>Because the project was cancelled, the sensor code never got a final pass. Reading it again as a firmware engineer:</p>
+		<ul>
+			<li><strong>The TDS curve is wrong by operator precedence.</strong> The first term is written <code>133.42/V*V*V</code>. C evaluates that left to right as <code>133.42 × V</code>, not <code>133.42 × V³</code>. The two agree only at 1 V. At 2 V the code reports 479 ppm instead of 879, and near the top of the sensor's range it reports less than half the true value. Writing the polynomial in Horner form, <code>((133.42*V - 255.86)*V + 857.39)*V*0.5</code>, fixes it and is cheaper to compute.</li>
+			<li><strong>No temperature compensation.</strong> Both TDS and pH readings drift with water temperature, and the water in a pipe changes temperature through the day. A waterproof temperature probe and the standard correction would keep a warm afternoon from looking like contamination.</li>
+			<li><strong>The pH probe was never calibrated.</strong> The 3.5 slope and zero offset are the datasheet's typical values. Every probe differs, and they age. A two-point calibration with pH 4 and pH 7 buffer solutions, stored in EEPROM, is the minimum for numbers anyone should act on.</li>
+			<li><strong>One test sketch printed the pin number.</strong> The digital turbidity test prints the variable that holds the pin number, so it shows 2 forever, and it never starts the serial port anyway.</li>
+		</ul>
+
+		<ul class="project-links case-links">
+			<li><a href="https://docs.google.com/presentation/d/1abdET8hz_wDQyDhSCMXp5_2_5uYrf98k/edit?usp=sharing" target="_blank" rel="noopener">Slides</a></li>
+		</ul>
+	</article>
+
+	<nav class="wrap case-next">
+		<a href="../index.html#projects">← Back to all projects</a>
+	</nav>
+</main>
+
+<footer class="wrap footer">
+	<p>© 2026 Vandit Patel</p>
+</footer>
+
+</body>
+</html>
