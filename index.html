@@ -77,14 +77,26 @@
 				</div>
 				<p class="when">Feb 2024 – Present</p>
 			</header>
-			<ul class="bullets">
-				<li>Architected and developed the company's first field firmware-update system, now in production. It updates the bootloader on both Voyant electrosurgical generator models over USB on site, so devices no longer have to be returned for servicing.</li>
-				<li>Avoided 100+ Voyant Gen 3 device returns to date. The wider rollout is expected to avoid 6,000+ Voyant Gen 2 returns worldwide.</li>
-				<li>Made updates fault-tolerant: recovery from interrupted updates, post-install verification, and device log collection.</li>
-				<li>Developed firmware for the FDA-cleared Voyant Gen 3 generator on FreeRTOS, including 23-language localization of the LCD touchscreen UI. Cut the memory footprint by 50 KB and refactored the GUI codebase.</li>
-				<li>Leading the EtherCAT proof of concept for a new combined Ethernet/EtherCAT board, including bring-up on development kits and custom hardware.</li>
-				<li>Write C/C++ board support packages and SPI/I2C peripheral drivers for STM32, and optimize math routines for hardware accelerators.</li>
-			</ul>
+			<p class="job-intro">I write firmware on Applied Medical's surgical robotics team. The code and product internals are proprietary, so instead of links, here is what I've built and what it changed.</p>
+			<div class="work-grid">
+				<section class="work">
+					<p class="work-kicker">In production</p>
+					<h4>Field firmware updates</h4>
+					<p>I architected and built the company's first system for updating firmware in the field. It replaces the bootloader on both Voyant electrosurgical generator models over USB, on site, instead of shipping devices back. It recovers from interrupted updates, verifies each install and collects device logs.</p>
+					<p class="work-result"><strong>100+</strong> Gen 3 returns avoided so far, and <strong>6,000+</strong> Gen 2 returns expected to be avoided as it rolls out worldwide.</p>
+				</section>
+				<section class="work">
+					<p class="work-kicker">FDA-cleared product</p>
+					<h4>Voyant Gen 3 generator</h4>
+					<p>FreeRTOS firmware for the generator, including its LCD touchscreen interface. I localized the interface into 23 languages, refactored the GUI codebase and cut the firmware's memory footprint.</p>
+					<p class="work-result"><strong>23</strong> languages, <strong>50 KB</strong> of memory freed.</p>
+				</section>
+				<section class="work">
+					<p class="work-kicker">Leading now</p>
+					<h4>EtherCAT board bring-up</h4>
+					<p>I'm leading the proof of concept for a new board that combines Ethernet and EtherCAT, from development kits to custom hardware. Alongside it, I write C/C++ board support packages and SPI and I²C drivers for STM32, and optimize math routines for hardware accelerators.</p>
+				</section>
+			</div>
 			<ul class="tags"><li>C / C++</li><li>FreeRTOS</li><li>Bootloader</li><li>USB</li><li>STM32</li><li>EtherCAT</li><li>Medical SDLC</li></ul>
 		</article>
 
