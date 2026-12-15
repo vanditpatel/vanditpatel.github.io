@@ -133,7 +133,7 @@
 				<p>A two-tier drone swarm. A large camera drone detects people on board and turns each detection into a GPS coordinate that a smaller drone can fly to for a closer look.</p>
 				<dl class="facts">
 					<dt>Hardware</dt><dd>Jetson Nano, mRo X2.1 flight controller, ArduPilot, MAVLink.</dd>
-					<dt>Detection</dt><dd>YOLOv5n trained on VisDrone, then tested on our own DJI footage over campus. 0.54 mAP@50 at 5.1 FPS on the Nano.</dd>
+					<dt>Detection</dt><dd>YOLOv5n trained on VisDrone, then tested on our own DJI footage over campus. 0.54 mAP@50 at 5.1 FPS on the Nano, then about 6× faster with TensorRT.</dd>
 					<dt>Localization</dt><dd>Pixel to GPS, about 5 m mean error in field tests.</dd>
 				</dl>
 				<ul class="tags"><li>MAVLink</li><li>Jetson Nano</li><li>ROS</li><li>YOLOv5</li><li>TensorRT</li></ul>
