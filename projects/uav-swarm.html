@@ -136,9 +136,18 @@
 			<figcaption>The detector running on footage we recorded with a DJI drone over the UC Irvine campus, before TensorRT.</figcaption>
 		</figure>
 
-		<figure>
-			<img src="uav/detection-tensorrt.jpg" width="1080" height="756" loading="lazy" alt="The same campus footage on the Jetson Nano desktop, with pedestrians boxed by the TensorRT detector and a system notice reading System throttled due to Over-current">
-			<figcaption>The same footage through the TensorRT engine on the Jetson Nano. The notice in the corner is the Nano throttling itself under full load, a reminder of how tight its power budget is.</figcaption>
+		<figure class="compare">
+			<div class="compare-grid">
+				<div>
+					<p class="compare-label">Without TensorRT · sped up 2×</p>
+					<video src="uav/without-tensorrt.mp4" poster="uav/without-tensorrt.jpg" width="640" height="432" autoplay muted loop playsinline preload="metadata" aria-label="Detection without TensorRT: the boxes update in slow, jerky steps even with the clip sped up two times"></video>
+				</div>
+				<div>
+					<p class="compare-label">With TensorRT · real time</p>
+					<video src="uav/with-tensorrt.mp4" poster="uav/with-tensorrt.jpg" width="640" height="448" autoplay muted loop playsinline preload="metadata" aria-label="Detection with TensorRT on the Jetson Nano: the boxes follow the pedestrians smoothly at normal speed"></video>
+				</div>
+			</div>
+			<figcaption>The same campus footage on the Jetson Nano, as shown in our final presentation. Even at double speed, the left clip barely moves; the TensorRT clip plays in real time. The notice that pops up on the right is the Nano throttling itself under full load, a reminder of how tight its power budget is.</figcaption>
 		</figure>
 
 		<h2>From a pixel to a GPS coordinate</h2>
