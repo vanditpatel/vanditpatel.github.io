@@ -102,6 +102,10 @@ h1 { font-size: clamp(32px, 5vw, 48px); letter-spacing: -0.02em; margin-bottom: 
 h3 { font-size: 20px; }
 .org { color: var(--muted); margin: 4px 0 0; }
 .promo { font: 13px/1.4 var(--mono); color: var(--muted); margin: 6px 0 0; }
+.early { list-style: none; padding: 0; margin: 0; display: grid; gap: 12px; }
+.early li { color: var(--muted); font-size: 15px; }
+.early strong { color: var(--ink); }
+.early .when { display: inline; font-size: 13px; }
 .when { font: 14px/1.4 var(--mono); color: var(--muted); margin: 0; white-space: nowrap; }
 
 /* Experience */
