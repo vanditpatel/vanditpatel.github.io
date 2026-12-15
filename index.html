@@ -4,9 +4,9 @@
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<title>Vandit Patel · Embedded Software Engineer</title>
-	<meta name="description" content="Vandit Patel is an embedded software engineer building medical-device firmware, RTOS applications, drivers and bootloaders in C and C++.">
+	<meta name="description" content="Vandit Patel is an embedded software engineer building medical-device firmware, RTOS applications, drivers and bootloaders in C and C++, and robotics software in ROS.">
 	<meta property="og:title" content="Vandit Patel · Embedded Software Engineer">
-	<meta property="og:description" content="Medical-device firmware, FreeRTOS, drivers, board bring-up and field firmware updates.">
+	<meta property="og:description" content="Medical-device firmware, FreeRTOS, drivers, board bring-up and field firmware updates, plus robotics: drones, perception and control in ROS.">
 	<meta property="og:type" content="website">
 	<meta property="og:url" content="https://vanditpatel.github.io/">
 	<meta property="og:image" content="https://vanditpatel.github.io/images/headshot.jpg">
@@ -37,11 +37,12 @@
 		<img class="avatar" src="images/headshot.jpg" width="480" height="480" alt="Portrait of Vandit Patel">
 		<div>
 			<p class="eyebrow">Embedded Software Engineer II · Applied Medical</p>
-			<h1>I build firmware for medical devices.</h1>
+			<h1>I build firmware for medical devices and robots.</h1>
 			<p class="lede">
 				I'm an embedded software engineer in Irvine, California, with 4+ years of experience across industry
 				and graduate work. Day to day that means C and C++ on FreeRTOS, peripheral drivers, board bring-up,
-				and the bootloaders that keep shipped devices up to date in the field.
+				and the bootloaders that keep shipped devices up to date in the field. On the robotics side, I've built
+				a drone swarm that turns camera detections into GPS coordinates and a camera-driven self-driving car.
 			</p>
 			<ul class="links">
 				<li><a class="btn btn-primary" href="assets/Vandit_Patel_Resume.pdf" target="_blank" rel="noopener">Resume (PDF)</a></li>
@@ -154,6 +155,13 @@
 			</article>
 
 			<article class="project">
+				<p class="when">UC Irvine coursework · Spring 2023</p>
+				<h3>Robot Autonomy in ROS and Gazebo</h3>
+				<p>A simulated TurtleBot3, built up lab by lab: a PID controller to reach goal poses, RRT path planning around obstacles, SLAM mapping, and an imitation-learned neural controller whose forward pass I reimplemented in plain NumPy to run inside ROS.</p>
+				<ul class="tags"><li>ROS</li><li>Gazebo</li><li>Python</li><li>Keras</li></ul>
+			</article>
+
+			<article class="project">
 				<p class="when">Academic project</p>
 				<h3><a class="title-link" href="projects/light-swarm.html">Raspberry Pi Light Swarm Monitor</a></h3>
 				<p>Six ESP8266 light sensors elect the brightest as master over UDP. The master reports for the swarm to a Raspberry Pi, which logs it, draws it on an LED matrix and publishes live charts to IBM Cloud through Node-RED.</p>
@@ -184,9 +192,9 @@
 			<div><h3>Languages</h3><p>C, Embedded C, C++, Python, Groovy, Java, MATLAB, SystemC, Verilog, VHDL</p></div>
 			<div><h3>Platforms</h3><p>ARM Cortex-M, STM32, ESP32, ESP8266, Microchip, Raspberry Pi, Jetson Nano, Pixhawk, Arduino</p></div>
 			<div><h3>RTOS &amp; protocols</h3><p>FreeRTOS, SPI (Dual/Quad), I2C, UART, USB, Ethernet, EtherCAT, MAVLink</p></div>
-			<div><h3>Tools</h3><p>Oscilloscopes, logic analyzers, ST-LINK, IAR I-jet, Git, GitLab, Jenkins, Keil µVision, Vivado, ROS</p></div>
+			<div><h3>Tools</h3><p>Oscilloscopes, logic analyzers, ST-LINK, IAR I-jet, Git, GitLab, Jenkins, Keil µVision, Vivado</p></div>
 			<div><h3>Practices</h3><p>Board bring-up, bootloaders and field updates, medical-device SDLC, software validation, code review, CI/CD</p></div>
-			<div><h3>Vision &amp; ML</h3><p>OpenCV, YOLOv5, object detection, Canny edge detection</p></div>
+			<div><h3>Robotics &amp; vision</h3><p>ROS, Gazebo, ArduPilot SITL, MAVLink, PID control, RRT path planning, SLAM, OpenCV, YOLOv5, camera geometry</p></div>
 		</div>
 	</section>
 
