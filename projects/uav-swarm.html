@@ -128,7 +128,7 @@
 		</table>
 		</div>
 		<p>Going from 640 to 1504 pixels roughly doubled accuracy for both YOLO sizes, which confirmed that resolution mattered more than model size. YOLOv5s at 1504 was the most accurate, but at 2.6 FPS it was too slow for live video. <strong>YOLOv5n at 1504</strong> kept most of that accuracy (0.54 vs 0.63 mAP@50) at twice the frame rate, so we chose it. SSD MobileNet barely detected anything at this scale.</p>
-		<p>We then exported the model to ONNX and built a TensorRT engine so inference ran on the Nano's GPU.</p>
+		<p>We then exported the model to ONNX and built a TensorRT engine so inference ran on the Nano's GPU. With the model trained on VisDrone, we tested it on our own footage, recorded with a DJI drone over campus.</p>
 
 		<figure>
 			<img src="uav/detection.jpg" width="1290" height="870" loading="lazy" alt="Aerial view of sports fields on the UC Irvine campus with bounding boxes labeled pedestrian and van">
