@@ -121,7 +121,7 @@ h3 { font-size: 20px; }
 .work-result strong { color: var(--accent); }
 .work-grid-2 { grid-template-columns: repeat(2, 1fr); margin-bottom: 24px; }
 .work-now { border-color: var(--accent); }
-.work-now .tags { margin-top: auto; }
+.work .tags { margin: 0 0 12px; }
 .work-sub { font: 600 13px/1.4 var(--mono); color: var(--muted); margin: 0 0 12px; }
 
 .tags { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }

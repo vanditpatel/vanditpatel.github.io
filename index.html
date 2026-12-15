@@ -79,12 +79,18 @@
 			</header>
 			<p class="job-intro">I write firmware on Applied Medical's surgical robotics team. The code and product internals are proprietary, so instead of links, here is what I work on and what it changed.</p>
 			<p class="work-sub">Now, for our surgical robotics projects:</p>
-			<div class="work-grid work-grid-2">
+			<div class="work-grid">
 				<section class="work work-now">
 					<p class="work-kicker">Board support</p>
 					<h4>BSPs for two in-house boards</h4>
-					<p>I'm part of the core effort writing the board support packages and launcher applications for two in-house boards, each built around an STM32 with an FPGA alongside it: the layer that brings each board up and drives its interfaces, so the application firmware above it can rely on them. That includes C/C++ peripheral drivers and math routines optimized for the chips' hardware accelerators.</p>
+					<p>I'm part of the core effort writing the board support packages for two in-house boards, each built around an STM32 with an FPGA alongside it: the layer that brings each board up and drives its interfaces, so the application firmware above it can rely on them. That includes C/C++ peripheral drivers and math routines optimized for the chips' hardware accelerators.</p>
 					<ul class="tags"><li>QSPI</li><li>SPI</li><li>I²C</li><li>USB</li><li>UART</li><li>EtherCAT</li><li>Ethernet</li></ul>
+					<p class="work-result">Every interface is up and running on the <strong>first board</strong>.</p>
+				</section>
+				<section class="work work-now">
+					<p class="work-kicker">In progress</p>
+					<h4>SD-card app launcher</h4>
+					<p>I'm building a launcher for one of the boards that loads applications from an SD card and starts them, using our internal filesystem library. It launches raw <code>.bin</code> images today. Next is <code>.hex</code> files, for which I'm writing a hex-parser library that both boards will share.</p>
 				</section>
 				<section class="work work-now">
 					<p class="work-kicker">Leading</p>
@@ -148,7 +154,7 @@
 				<section class="work">
 					<p class="work-kicker">Medical</p>
 					<h4>Pulse oximeter and blood pressure monitor</h4>
-					<p>FreeRTOS firmware in C/C++ for prototype biomedical devices, including a pulse oximeter I was handed as a kit of parts to develop into a working unit.</p>
+					<p>FreeRTOS firmware in C/C++ for prototype biomedical devices, including a pulse oximeter I took from a kit of parts to a working unit.</p>
 				</section>
 				<section class="work">
 					<p class="work-kicker">IoT</p>
