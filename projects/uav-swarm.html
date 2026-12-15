@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Autonomous UAV Swarm · Vandit Patel</title>
+	<meta name="description" content="Case study: a two-tier drone swarm that detects people from the air on a Jetson Nano and turns each detection into a GPS coordinate.">
+	<meta property="og:title" content="Autonomous UAV Swarm for Surveillance · Vandit Patel">
+	<meta property="og:description" content="On-board object detection on a Jetson Nano, pixel-to-GPS localization, and what went wrong along the way.">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://vanditpatel.github.io/projects/uav-swarm.html">
+	<meta property="og:image" content="https://vanditpatel.github.io/projects/uav/drones.jpg">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f5c55'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EVP%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+	<nav class="wrap topbar-inner" aria-label="Main">
+		<a class="brand" href="../index.html">Vandit Patel</a>
+		<ul class="nav">
+			<li><a href="../index.html#experience">Experience</a></li>
+			<li><a href="../index.html#projects">Projects</a></li>
+			<li><a class="nav-cta" href="../assets/Vandit_Patel_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+		</ul>
+	</nav>
+</header>
+
+<main id="main" class="case">
+
+	<header class="wrap case-head">
+		<a class="back" href="../index.html#projects">← All projects</a>
+		<p class="eyebrow">Case study · UC Irvine capstone · Apr – Dec 2023</p>
+		<h1>Autonomous UAV Swarm for Surveillance</h1>
+		<p class="lede">A two-tier drone swarm. A large camera drone scans an area, detects people on board, and turns each detection into a GPS coordinate that a smaller drone can fly to for a closer look.</p>
+
+		<dl class="case-facts">
+			<div><dt>Team</dt><dd>Three graduate students: Jeet Shah, Rushabh Patel and me. Advised by Prof. Marco Levorato.</dd></div>
+			<div><dt>My role</dt><dd>Team lead. I owned the hardware side (building and debugging the drones) and the localization and communication nodes, and pitched in across the rest.</dd></div>
+			<div><dt>Stack</dt><dd>Jetson Nano, mRo X2.1 (STM32F427), ArduPilot, ROS, DroneKit / MAVLink, YOLOv5n, TensorRT</dd></div>
+		</dl>
+	</header>
+
+	<figure class="wrap case-hero">
+		<img src="uav/drones.jpg" width="1600" height="1200" alt="The large master drone on a Tarot 650 frame next to the small Kopis 2 micro drone with a Raspberry Pi mounted on it">
+		<figcaption>The master drone (Tarot 650 frame, Jetson Nano on top) and the Kopis 2 micro drone carrying a Raspberry Pi 4B.</figcaption>
+	</figure>
+
+	<article class="wrap prose">
+
+		<h2>The problem</h2>
+		<p>Surveying a large area by drone today usually means a skilled pilot flying semi-autonomously and a person watching the video feed. That limits how much ground one team can cover and delays the moment someone actually notices what's in the footage.</p>
+		<p>We wanted the drones to do both jobs: fly a planned route on their own, spot people in the video in real time, and work out where those people are on the ground, so the system reports a location rather than a video clip.</p>
+
+		<h2>The system</h2>
+		<p>The swarm has two tiers and a ground station:</p>
+		<ul>
+			<li><strong>Master drone:</strong> a Tarot 650 carbon-fiber frame with an mRo X2.1 flight controller (STM32F427) running ArduPilot, a u-blox M9N GPS, a camera, and a Jetson Nano that does all the vision work on board.</li>
+			<li><strong>Micro drone:</strong> a Kopis 2 with a Kakute H7 flight controller and a Raspberry Pi 4B that captures close-up images and sends them to the ground station.</li>
+			<li><strong>Ground station:</strong> Mission Planner for mission planning, telemetry and flight-log analysis.</li>
+		</ul>
+		<p>On the Jetson, the software is a set of ROS nodes. The camera node publishes frames, the detection node finds people, and the localization node combines each detection with the drone's position and attitude to produce a real-world coordinate, which the communication node passes on.</p>
+
+		<figure class="diagram" role="img" aria-label="ROS pipeline: the camera node feeds the detection node; detections plus the flight node's GPS, heading, elevation, tilt and roll feed the localization node, which publishes object coordinates to the communication node">
+			<div class="diagram-scroll">
+			<svg viewBox="0 0 900 310" xmlns="http://www.w3.org/2000/svg">
+				<defs>
+					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+						<path d="M0 0 10 5 0 10z" class="d-head"/>
+					</marker>
+				</defs>
+				<!-- camera_info arc -->
+				<path d="M95 112 V62 H575 V110" class="d-line" marker-end="url(#arr)"/>
+				<text x="335" y="52" class="d-label" text-anchor="middle">/camera/camera_info · lens intrinsics</text>
+
+				<rect x="20" y="112" width="150" height="58" rx="10" class="d-node"/>
+				<text x="95" y="137" class="d-name" text-anchor="middle">cameraSensor</text>
+				<text x="95" y="157" class="d-sub" text-anchor="middle">onboard camera</text>
+
+				<path d="M170 141 H238" class="d-line" marker-end="url(#arr)"/>
+				<text x="204" y="131" class="d-label" text-anchor="middle">image_raw</text>
+
+				<rect x="240" y="112" width="170" height="58" rx="10" class="d-node d-key"/>
+				<text x="325" y="137" class="d-name" text-anchor="middle">detection</text>
+				<text x="325" y="157" class="d-sub" text-anchor="middle">YOLOv5n · TensorRT</text>
+
+				<path d="M410 141 H488" class="d-line" marker-end="url(#arr)"/>
+				<text x="449" y="131" class="d-label" text-anchor="middle">detections</text>
+
+				<rect x="490" y="112" width="170" height="58" rx="10" class="d-node d-key"/>
+				<text x="575" y="137" class="d-name" text-anchor="middle">localization</text>
+				<text x="575" y="157" class="d-sub" text-anchor="middle">pixel → GPS</text>
+
+				<path d="M660 141 H728" class="d-line" marker-end="url(#arr)"/>
+				<text x="694" y="131" class="d-label" text-anchor="middle">coords</text>
+
+				<rect x="730" y="112" width="150" height="58" rx="10" class="d-node"/>
+				<text x="805" y="137" class="d-name" text-anchor="middle">communication</text>
+				<text x="805" y="157" class="d-sub" text-anchor="middle">to swarm / GCS</text>
+
+				<rect x="490" y="232" width="170" height="58" rx="10" class="d-node"/>
+				<text x="575" y="257" class="d-name" text-anchor="middle">droneFlight</text>
+				<text x="575" y="277" class="d-sub" text-anchor="middle">DroneKit · MAVLink</text>
+
+				<path d="M575 232 V172" class="d-line" marker-end="url(#arr)"/>
+				<text x="587" y="207" class="d-label">gps · heading · elevation · tilt · roll</text>
+			</svg>
+			</div>
+			<figcaption>The ROS pipeline on the master drone's Jetson Nano.</figcaption>
+		</figure>
+
+		<h2>Fitting a detector on a Jetson Nano</h2>
+		<p>People seen from a drone are tiny: a pedestrian might be a few dozen pixels tall. Detecting them needs high input resolution, but resolution costs frame rate, and a Jetson Nano has a small GPU and a tight power budget. So the real question was which model and input size gave usable accuracy at a usable speed.</p>
+		<p>We fine-tuned COCO-pretrained models on <a href="https://github.com/VisDrone/VisDrone-Dataset" target="_blank" rel="noopener">VisDrone2019</a>, a drone-imagery dataset with 2.6 million labeled boxes, and measured each candidate on the Nano:</p>
+
+		<div class="table-wrap">
+		<table>
+			<thead><tr><th>Model</th><th>Input (px)</th><th>mAP@50</th><th>Precision</th><th>Recall</th><th>FPS</th></tr></thead>
+			<tbody>
+				<tr><td>YOLOv5s</td><td>640</td><td>0.33</td><td>0.44</td><td>0.35</td><td>4.8</td></tr>
+				<tr><td>YOLOv5s</td><td>1504</td><td>0.63</td><td>0.62</td><td>0.50</td><td>2.6</td></tr>
+				<tr><td>YOLOv5n</td><td>640</td><td>0.26</td><td>0.37</td><td>0.28</td><td>7.5</td></tr>
+				<tr class="chosen"><td>YOLOv5n ✓</td><td>1504</td><td>0.54</td><td>0.53</td><td>0.44</td><td>5.1</td></tr>
+				<tr><td>SSD MobileNet</td><td>1504</td><td>0.09</td><td>–</td><td>–</td><td>–</td></tr>
+			</tbody>
+		</table>
+		</div>
+		<p>Going from 640 to 1504 pixels roughly doubled accuracy for both YOLO sizes, which confirmed that resolution mattered more than model size. YOLOv5s at 1504 was the most accurate, but at 2.6 FPS it was too slow for live video. <strong>YOLOv5n at 1504</strong> kept most of that accuracy (0.54 vs 0.63 mAP@50) at twice the frame rate, so we chose it. SSD MobileNet barely detected anything at this scale.</p>
+		<p>We then exported the model to ONNX and built a TensorRT engine so inference ran on the Nano's GPU.</p>
+
+		<figure>
+			<img src="uav/detection.jpg" width="1290" height="870" loading="lazy" alt="Aerial view of sports fields on the UC Irvine campus with bounding boxes labeled pedestrian and van">
+			<figcaption>The detector running on footage we recorded with a DJI drone over the UC Irvine campus.</figcaption>
+		</figure>
+
+		<h2>From a pixel to a GPS coordinate</h2>
+		<p>A bounding box only says where a person is in the image. To send another drone there, we needed where they are on the ground. The localization node does that in four steps, using the <a href="https://doi.org/10.1016/j.softx.2019.100333" target="_blank" rel="noopener">CameraTransform</a> library:</p>
+		<ol>
+			<li>Take the center of each bounding box in pixel coordinates.</li>
+			<li>Use the camera's intrinsics (focal length, sensor size, image size) to turn that pixel into a ray from the camera.</li>
+			<li>Rotate and position the ray using the drone's live extrinsics: elevation, tilt, roll and heading from the flight controller.</li>
+			<li>Intersect the ray with the ground plane, then convert that point to latitude and longitude from the drone's GPS fix.</li>
+		</ol>
+		<p>In a test against 16 known points, the mean absolute error was <strong>5.1 m horizontally and 3.1 m vertically</strong>. That's close enough to direct a second drone to the right area, though not to pinpoint a single person.</p>
+		<figure>
+			<img src="uav/localization-error.jpg" width="1200" height="595" loading="lazy" alt="Line chart of horizontal and vertical localization error in meters across 16 test points, with mean absolute errors of 5.09 m horizontal and 3.09 m vertical">
+			<figcaption>Localization error at each of the 16 test points.</figcaption>
+		</figure>
+
+		<h2>Autonomous flight</h2>
+		<p>Flight control runs through ArduPilot. A DroneKit script on the companion computer talks to it over MAVLink: it connects, runs pre-flight checks (armable, GUIDED mode, GPS fix), arms and climbs to altitude, flies waypoints with <code>simple_goto</code> while watching the vehicle's state, and lands. We built and tested the full swarm mission in ArduPilot's software-in-the-loop simulator first. In simulation, the micro drones flew to the coordinates they were given.</p>
+		<figure>
+			<img src="../images/drone_run.jpg" width="1600" height="895" loading="lazy" alt="Mission Planner map of the UC Irvine engineering quad showing three simulated drones and their flight paths">
+			<figcaption>Three simulated drones flying a mission over the UC Irvine engineering quad (ArduPilot SITL, shown in Mission Planner).</figcaption>
+		</figure>
+
+		<h2>What went wrong</h2>
+		<p>The hardware took more debugging than the software did.</p>
+		<ul>
+			<li><strong>One motor kept underperforming.</strong> We recalibrated the ESCs, checked power delivery and rebalanced the frame. Once the ESCs and power were ruled out, we replaced the motor, which fixed it. Faulty ESCs had already cost us time earlier in the project.</li>
+			<li><strong>GPS calibration kept failing</strong>, even after we swapped GPS modules. We had to look into module health and possible sources of interference.</li>
+			<li><strong>Balance:</strong> the Jetson, battery and camera had to be repositioned several times to get the weight centered.</li>
+			<li><strong>Flight logs showed tuning problems.</strong> Roll tracked its setpoint well. During one takeoff attempt, pitch dropped to −52° for two to three seconds, and yaw overshot a 90° target to 115° and stayed there. Both point to PID gains that still needed retuning.</li>
+			<li><strong>The micro drone never flew autonomously.</strong> Moving it from Betaflight to PX4 firmware meant fighting dependency and driver problems: the board wouldn't show up until we loaded its drivers through QGroundControl. We never got its GPS module working despite many firmware attempts, and there was no documentation for autonomous outdoor flight on that airframe. So the close-up leg worked in simulation but never ran on the real micro drone.</li>
+		</ul>
+
+		<h2>Next steps</h2>
+		<ul>
+			<li>Retune the master drone's PID gains, starting with yaw, and find what caused the pitch drop during takeoff.</li>
+			<li>Get GPS working on the micro drone so the close-up leg that works in simulation can run on real hardware.</li>
+		</ul>
+		<h2>What I'd do differently</h2>
+		<p>Most of our schedule went into hardware: motors, ESCs, GPS calibration and balance. The software was ready well before the airframes were. Next time I'd get a bare airframe flying and logging on day one, and build the vision and localization stack in parallel against simulation and recorded footage, which is how the detection work ended up succeeding anyway.</p>
+		<p>I'd also choose hardware for its documentation, not just its specs. The micro drone looked right on paper, but with no documented path to autonomous outdoor flight, we spent weeks on firmware and drivers and still couldn't get its GPS working. A platform with known PX4 and GPS support would likely have let the real swarm fly the full mission.</p>
+		<p>Leading the team taught me to treat integration as its own task. Each piece worked alone long before the pieces worked together on a drone.</p>
+
+		<ul class="project-links case-links">
+			<li><a href="https://drive.google.com/file/d/1odsnNmz4BpM6Oqr_wcMgQezSjSvNgqq5/view?usp=sharing" target="_blank" rel="noopener">Video</a></li>
+			<li><a href="https://docs.google.com/document/d/1CgsKcq2t1oMj4cg12qxn8iHi0RS_EqiH/edit?usp=sharing" target="_blank" rel="noopener">Full report</a></li>
+			<li><a href="https://docs.google.com/presentation/d/1E3ZgpEDRS2LfCDhyBhVQZNUpm-FfG85v/edit?usp=sharing" target="_blank" rel="noopener">Slides</a></li>
+		</ul>
+	</article>
+
+	<nav class="wrap case-next">
+		<a href="../index.html#projects">← Back to all projects</a>
+	</nav>
+</main>
+
+<footer class="wrap footer">
+	<p>© 2026 Vandit Patel</p>
+</footer>
+
+</body>
+</html>
