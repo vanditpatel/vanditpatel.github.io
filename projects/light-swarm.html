@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<title>Raspberry Pi Light Swarm · Vandit Patel</title>
+	<meta name="description" content="Case study: six ESP8266 light sensors elect a master over UDP, and a Raspberry Pi logs the swarm, draws it on an LED matrix and charts it in Node-RED.">
+	<meta property="og:title" content="Raspberry Pi Light Swarm · Vandit Patel">
+	<meta property="og:description" content="A self-organizing swarm of ESP8266 light sensors with a Raspberry Pi logger, plus what I'd fix in the code today.">
+	<meta property="og:type" content="article">
+	<meta property="og:url" content="https://vanditpatel.github.io/projects/light-swarm.html">
+	<meta property="og:image" content="https://vanditpatel.github.io/projects/lightswarm/wiring.jpg">
+	<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%230f5c55'/%3E%3Ctext x='32' y='42' font-family='Arial,sans-serif' font-size='28' font-weight='700' fill='white' text-anchor='middle'%3EVP%3C/text%3E%3C/svg%3E">
+	<link rel="stylesheet" href="../assets/site.css">
+</head>
+<body>
+
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="topbar">
+	<nav class="wrap topbar-inner" aria-label="Main">
+		<a class="brand" href="../index.html">Vandit Patel</a>
+		<ul class="nav">
+			<li><a href="../index.html#experience">Experience</a></li>
+			<li><a href="../index.html#projects">Projects</a></li>
+			<li><a class="nav-cta" href="../assets/Vandit_Patel_Resume.pdf" target="_blank" rel="noopener">Resume</a></li>
+		</ul>
+	</nav>
+</header>
+
+<main id="main" class="case">
+
+	<header class="wrap case-head">
+		<a class="back" href="../index.html#projects">← All projects</a>
+		<p class="eyebrow">Case study · UC Irvine course project · Fall 2022</p>
+		<h1>Raspberry Pi Light Swarm</h1>
+		<p class="lede">Six ESP8266 boards each measure the light around them and agree, with no coordinator, on which one is brightest. That node reports for the whole swarm to a Raspberry Pi, which logs it, draws it on an LED matrix and publishes live charts to IBM Cloud.</p>
+
+		<dl class="case-facts">
+			<div><dt>Team</dt><dd>Three students: Bhumil Depani, Rushabh Patel and me.</dd></div>
+			<div><dt>My role</dt><dd>I wrote all of the ESP8266 firmware and the UDP communication between the nodes and the Pi, and worked on the LED matrix.</dd></div>
+			<div><dt>Stack</dt><dd>ESP8266 (NodeMCU), Raspberry Pi 4, LDRs, 8 × 8 LED matrix with shift registers, Arduino C++, Python, UDP, Node-RED, IBM Cloud</dd></div>
+		</dl>
+	</header>
+
+	<figure class="wrap case-hero">
+		<img src="lightswarm/wiring.jpg" width="1600" height="764" alt="Breadboard wiring diagram: a Raspberry Pi with an 8 by 8 LED matrix, a push button, an LED and one ESP8266 node on the left, and five more ESP8266 nodes on three breadboards on the right, each with a light-dependent resistor and LEDs, one with an LED bar graph">
+		<figcaption>The whole build. Left: the Raspberry Pi with its LED matrix, reset button and status LED, next to one sensor node. Right: the other five nodes, each with a light-dependent resistor (LDR) and indicator LEDs.</figcaption>
+	</figure>
+
+	<article class="wrap prose">
+
+		<h2>The goal</h2>
+		<p>Build a small sensor network that organizes itself. Every node runs the same firmware and nobody is told who is in charge: the nodes have to agree among themselves which one has the brightest reading, let that node speak for the group, and keep agreeing as the light changes and nodes drop out.</p>
+		<p>It was an incremental assignment: each week added a new requirement, so the system grew one piece at a time on top of a working base. Both programs started from SwitchDoc Labs' open-source LightSwarm example, which used color sensors. We switched to LDRs and rebuilt the logging, display and reporting around them.</p>
+
+		<h2>How the swarm decides</h2>
+		<p>Each node reads its LDR, then broadcasts the reading to the whole Wi-Fi network over UDP. Every node keeps a table of up to six nodes, itself included, with the time each was last heard. A peer that has been silent for 30 seconds is marked as timed out and its reading is dropped.</p>
+		<p>After every packet it receives, a node checks its own reading against the table. If nobody is brighter, it declares itself master and lights its master LED; otherwise it steps down. Because every node runs the same rule on the same data, they converge on one master without a vote or a coordinator, and the role moves as soon as the readings change.</p>
+
+		<figure class="diagram" role="img" aria-label="Diagram: six ESP8266 nodes broadcast their light readings to each other over UDP. The brightest becomes master and sends a log of the whole swarm to the Raspberry Pi, which drives an LED matrix, writes log files and feeds Node-RED charts. The Pi broadcasts its address and reset commands back to the swarm.">
+			<div class="diagram-scroll">
+			<svg viewBox="0 0 900 300" xmlns="http://www.w3.org/2000/svg">
+				<defs>
+					<marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+						<path d="M0 0 10 5 0 10z" class="d-head"/>
+					</marker>
+				</defs>
+
+				<rect x="20" y="20" width="230" height="260" rx="12" class="d-node"/>
+				<text x="135" y="46" class="d-name" text-anchor="middle">Swarm · 6 × ESP8266</text>
+				<text x="135" y="66" class="d-sub" text-anchor="middle">same firmware on every node</text>
+
+				<rect x="40" y="86" width="90" height="44" rx="8" class="d-node"/>
+				<text x="85" y="113" class="d-sub" text-anchor="middle">node · LDR</text>
+				<rect x="140" y="86" width="90" height="44" rx="8" class="d-node"/>
+				<text x="185" y="113" class="d-sub" text-anchor="middle">node · LDR</text>
+				<rect x="40" y="140" width="90" height="44" rx="8" class="d-node"/>
+				<text x="85" y="167" class="d-sub" text-anchor="middle">node · LDR</text>
+				<rect x="140" y="140" width="90" height="44" rx="8" class="d-node d-key"/>
+				<text x="185" y="160" class="d-name" text-anchor="middle">master</text>
+				<text x="185" y="176" class="d-sub" text-anchor="middle">brightest</text>
+				<rect x="40" y="194" width="90" height="44" rx="8" class="d-node"/>
+				<text x="85" y="221" class="d-sub" text-anchor="middle">node · LDR</text>
+				<rect x="140" y="194" width="90" height="44" rx="8" class="d-node"/>
+				<text x="185" y="221" class="d-sub" text-anchor="middle">node · LDR</text>
+				<text x="135" y="264" class="d-label" text-anchor="middle">all broadcast readings</text>
+
+				<path d="M250 150 H388" class="d-line" marker-end="url(#arr)"/>
+				<text x="319" y="140" class="d-label" text-anchor="middle">swarm log (UDP)</text>
+				<path d="M388 190 H252" class="d-line" marker-end="url(#arr)"/>
+				<text x="319" y="210" class="d-label" text-anchor="middle">address · reset</text>
+
+				<rect x="390" y="110" width="190" height="100" rx="10" class="d-node d-key"/>
+				<text x="485" y="140" class="d-name" text-anchor="middle">Raspberry Pi 4</text>
+				<text x="485" y="162" class="d-sub" text-anchor="middle">Python logger</text>
+				<text x="485" y="182" class="d-sub" text-anchor="middle">button = save log + reset</text>
+
+				<path d="M580 140 C620 140 620 60 668 60" class="d-line" marker-end="url(#arr)"/>
+				<path d="M580 160 H668" class="d-line" marker-end="url(#arr)"/>
+				<path d="M580 180 C620 180 620 260 668 260" class="d-line" marker-end="url(#arr)"/>
+
+				<rect x="670" y="32" width="210" height="56" rx="10" class="d-node"/>
+				<text x="775" y="56" class="d-name" text-anchor="middle">8 × 8 LED matrix</text>
+				<text x="775" y="75" class="d-sub" text-anchor="middle">live bar chart of the master</text>
+				<rect x="670" y="132" width="210" height="56" rx="10" class="d-node"/>
+				<text x="775" y="156" class="d-name" text-anchor="middle">Log files</text>
+				<text x="775" y="175" class="d-sub" text-anchor="middle">who was master, for how long</text>
+				<rect x="670" y="232" width="210" height="56" rx="10" class="d-node"/>
+				<text x="775" y="256" class="d-name" text-anchor="middle">Node-RED</text>
+				<text x="775" y="275" class="d-sub" text-anchor="middle">charts on IBM Cloud</text>
+			</svg>
+			</div>
+			<figcaption>The nodes talk to each other; only the master talks to the Pi.</figcaption>
+		</figure>
+
+		<h2>A 14-byte protocol</h2>
+		<p>Everything on the network is a small binary UDP packet framed by a start byte and an end byte. The light update that every node broadcasts looks like this:</p>
+		<div class="table-wrap">
+		<table>
+			<thead><tr><th>Byte</th><th>Field</th></tr></thead>
+			<tbody>
+				<tr><td>0</td><td>Start marker, <code>0xF0</code></td></tr>
+				<tr><td>1</td><td>Packet type</td></tr>
+				<tr><td>2</td><td>Sender ID (last octet of its IP address)</td></tr>
+				<tr><td>3</td><td>Master flag</td></tr>
+				<tr><td>4</td><td>Firmware version</td></tr>
+				<tr><td>5 – 6</td><td>Light reading, 16-bit</td></tr>
+				<tr><td>7 – 12</td><td>Red, green, blue (unused, kept from the color-sensor original)</td></tr>
+				<tr><td>13</td><td>End marker, <code>0x0F</code></td></tr>
+			</tbody>
+		</table>
+		</div>
+		<p>The other packet types reuse the same frame. The Pi broadcasts its own IP address when it starts and every five minutes, so the swarm knows where to report, and sends a reset to the whole swarm. The master sends the Pi a longer log packet: a text line with each node's ID, role, firmware version, reading and status (present, timed out or not present).</p>
+
+		<h2>On each node</h2>
+		<p>Each ESP8266 reads its LDR through the 10-bit ADC (0–1023) and shows the level locally in two ways: one LED's brightness follows the light through PWM, and a row of LEDs works as a bar graph. A separate LED turns on while the node is master, so you can watch the role move around the room as you shade one sensor and light another.</p>
+
+		<h2>On the Raspberry Pi</h2>
+		<p>The Pi listens for the master's log packets and keeps the last 32 master readings. It averages them in groups of four and draws the result on the 8 × 8 LED matrix as a bar chart of recent history, one row per group, each row lit in proportion to the light level. The matrix is driven through two shift registers, one for rows and one for columns, loaded in parallel on a shared clock and latch, so the whole display needs only four GPIO pins.</p>
+		<p>Pressing the button ends a logging round. The Pi resets the swarm, works out how long each node was master, and writes a log file with that summary followed by every reading it received.</p>
+
+		<figure>
+			<img src="lightswarm/log.jpg" width="1102" height="370" loading="lazy" alt="A log file open in a text editor: the IP addresses of the masters, how many seconds each was master, then rows of timestamp, master IP, master light reading and the raw swarm data">
+			<figcaption>A real log from a test run. Two nodes traded the master role as the light changed: node 41 held it for 13.6 seconds and node 171 for 8.0.</figcaption>
+		</figure>
+
+		<p>The Pi also built live charts with Node-RED and sent them to IBM Cloud, so anyone could watch the swarm from anywhere, not just from the lab network.</p>
+
+		<figure>
+			<img src="lightswarm/node-red.jpg" width="423" height="582" loading="lazy" alt="Two Node-RED charts: a line chart of the master's light reading over about 30 seconds, and a bar chart of the current reading from ESP1 to ESP6">
+			<figcaption>The same data as charts: the master's reading over time, and each node's latest reading.</figcaption>
+		</figure>
+
+		<h2>What I'd fix in the code today</h2>
+		<p>Reading this code again as a firmware engineer, a few things stand out:</p>
+		<ul>
+			<li><strong>A one-byte buffer overflow.</strong> The node formats each swarm entry into a 20-byte buffer with <code>sprintf</code>. The longest possible entry, such as <code>" 5,1,28,1023,PR,255 "</code>, is 20 characters plus the terminator, so it writes one byte past the end. It only happens when a reading and an address are both near their maximum, which is exactly the kind of bug that never shows in a demo. <code>snprintf</code> with the buffer size fixes it.</li>
+			<li><strong>Nothing sets the broadcast rate.</strong> The node's main loop has no delay; the random back-off is commented out. What actually paces the broadcasts is the debug output at 9600 baud. Remove the prints and every node floods the network as fast as it can. A <code>millis()</code>-based send interval would make the rate deliberate.</li>
+			<li><strong>The Pi starts another display thread every round.</strong> Each button press starts a new thread to drive the matrix, but the old one never exits, so from the second round on, two threads fight over the same shift registers. The button itself is read in a busy loop that keeps a CPU core spinning; a GPIO edge interrupt would replace it.</li>
+			<li><strong>Two loose ends.</strong> A node becomes master if no one is <em>brighter</em>, so two nodes with equal readings both claim the role and both report. Breaking ties by ID fixes that. And the network's subnet is hardcoded in both programs, so moving the swarm to another network means editing code.</li>
+		</ul>
+		<p>None of these stopped the demo, but in a product each would be an intermittent failure that only shows up in the field.</p>
+
+		<ul class="project-links case-links">
+			<li><a href="https://github.com/vanditpatel/RaspberryPi-Light-Swarm-Monitoring-System" target="_blank" rel="noopener">Code</a></li>
+			<li><a href="https://drive.google.com/file/d/1kwgnrlCzMpWYer8QSVjBieEKsbDYhEFL/view?usp=sharing" target="_blank" rel="noopener">Video</a></li>
+		</ul>
+	</article>
+
+	<nav class="wrap case-next">
+		<a href="../index.html#projects">← Back to all projects</a>
+	</nav>
+</main>
+
+<footer class="wrap footer">
+	<p>© 2026 Vandit Patel</p>
+</footer>
+
+</body>
+</html>
